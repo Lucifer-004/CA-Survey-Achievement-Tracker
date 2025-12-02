@@ -1,0 +1,791 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Faculty - WimHub</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --sidebar-bg:#2f3b43;
+      --primary:#0d6efd;
+      --muted:#6c757d;
+      --card-bg:#fff;
+      --radius:10px;
+      --shadow:0 10px 30px rgba(15,20,25,0.06);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Arial;
+      background:#f4f6f8;
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .layout { display:flex; min-height:100vh; }
+    .sidebar {
+      width:220px;
+      background:var(--sidebar-bg);
+      color:#cfe7ff;
+      padding:28px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+    .brand { font-size:20px; font-weight:800; color:#49a6ff; }
+    .nav-item{
+      padding:12px 14px;border-radius:8px;display:flex;align-items:center;gap:12px;color:#d9e9ff;cursor:pointer;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.03); }
+    .nav-item.active { background: rgba(255,255,255,0.06); box-shadow: inset 0 1px 0 rgba(255,255,255,0.02); }
+    .sidebar .footer { margin-top:auto;color:#bfd9f7;font-size:14px; }
+    .sidebar button.logout { margin-top:10px;padding:8px 18px;border-radius:6px;border:none;background:#f7f7f7;color:#222;cursor:pointer; }
+
+    .main { flex:1; overflow:auto; }
+    .header { display:flex; justify-content:flex-end; align-items:center; padding:18px 34px; background:transparent; }
+    .profile-pill { display:flex; align-items:center; gap:12px; font-weight:600; color:var(--muted); }
+    .profile-circle { width:40px;height:40px;border-radius:50%;background:#0d6efd;color:white;display:flex;align-items:center;justify-content:center;font-weight:700; }
+
+    .container { max-width:1150px; margin:18px auto 70px; padding:0 18px; }
+    h1 { font-size:32px; margin:14px 0 22px; color:#162029; }
+
+    .card { background:var(--card-bg); padding:26px; border-radius:var(--radius); box-shadow:var(--shadow); }
+
+    .profile-card { display:flex; gap:22px; align-items:center; }
+    .avatar { width:86px;height:86px;border-radius:50%;background:#e9eef3;display:flex;align-items:center;justify-content:center;font-size:28px;color:#485a6b; flex-shrink:0; }
+    .profile-info { flex:1; }
+    .profile-info h2 { margin:0; font-size:22px; }
+    .profile-info p { margin:6px 0; color:var(--muted); font-size:14px; }
+    .badges { margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; }
+    .badge { background:#f4f6f8;padding:8px 12px;border-radius:8px;font-weight:700;color:#394b54;box-shadow: 0 1px 0 rgba(0,0,0,0.02); }
+
+    .chart-wrap { width:240px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+    .filter-toolbar {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .filter-toolbar .spacer { flex:1; }
+
+    .filter-row {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:nowrap;
+      width:100%;
+    }
+    .filter-row .form-item { min-width:160px; }
+    select, input[type="date"], input[type="text"] {
+      padding:10px 12px;border-radius:8px;border:1px solid #e2e6ea;background:#fbfdff;
+      font-size:14px;color:#333;width:100%;
+    }
+    .btn { padding:10px 16px;border-radius:8px;border:none;cursor:pointer;font-weight:700; box-shadow:0 6px 14px rgba(10,20,40,0.06); }
+    .btn-primary { background:#0d6efd;color:white; }
+    .btn-success { background:#28a745;color:white; }
+    .btn-ghost { background:white;border:1px solid #e8eaed;color:#333;padding:8px 12px;border-radius:8px;font-weight:700; }
+
+    .table { width:100%; border-collapse:collapse; margin-top:18px; overflow:hidden; border-radius:10px; }
+    .table thead th { background:#f3f4f6; color:var(--muted); font-weight:700; text-transform:uppercase; font-size:12px; padding:14px 18px; text-align:left; }
+    .table tbody td { padding:18px; border-bottom:1px solid #f1f3f5; color:#23303a; }
+    .status-badge.approved { color:#1e7e34; font-weight:800; text-transform:uppercase; }
+    .status-badge.pending { color:#856404; font-weight:800; text-transform:uppercase; }
+    .actions button { margin-right:8px; padding:6px 10px; border-radius:8px; border:1px solid #e5e7eb; background:white; cursor:pointer; }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(10,12,16,0.5); display:none; align-items:center; justify-content:center; z-index:6000; }
+    .modal { width:720px; max-width:93%; background:white; border-radius:12px; padding:18px; box-shadow:0 20px 60px rgba(10,12,16,0.3); }
+    .modal h3 { margin:0 0 10px; }
+    .modal .modal-controls { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+
+    .small { font-size:13px; color:var(--muted); }
+    @media (max-width: 980px){
+      .filter-row { flex-wrap:wrap; }
+      .chart-wrap { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">CA-SURVEY</div>
+      <div id="navDashboard" class="nav-item active">🏠 Dashboard</div>
+      <div id="navReview" class="nav-item">📝 Review</div>
+      <div id="navStudent" class="nav-item">🔍 Student Achievements</div>
+      <div id="navUpload" class="nav-item">➕ Upload</div>
+      <div class="footer">Logged in as <strong id="leftLoggedName">Faculty</strong>
+        <button class="logout" id="logoutBtnSidebar">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="header">
+        <div class="profile-pill">
+          <div id="profileNameHeader">Loading...</div>
+          <div class="profile-circle" id="profileInitial">S</div>
+        </div>
+      </div>
+
+      <div class="container">
+        <!-- Dashboard -->
+        <div id="dashboardView">
+          <h1>Faculty Dashboard Overview</h1>
+          <div class="card profile-card" id="facultyProfileCard">
+            <div class="avatar" id="avatarInitial">S</div>
+
+            <div class="profile-info">
+              <h2 id="welcomeHeading">Welcome, Faculty</h2>
+              <p><strong id="profileName">Name:</strong> <span id="profileRole" class="muted"></span></p>
+              <p>Email: <span id="profileEmail" class="muted"></span></p>
+              <p>Subject: <span id="profileSubject" class="muted"></span></p>
+              <p>Reg. No: <span id="profileReg" class="muted">-</span> · DOB: <span id="profileDob" class="muted">-</span></p>
+              <div class="badges" id="statsBadges">
+                <div class="badge">Total: <span id="statTotal">0</span></div>
+                <div class="badge">Pending: <span id="statPending">0</span></div>
+                <div class="badge">Approved: <span id="statApproved">0</span></div>
+                <div class="badge">Rejected: <span id="statRejected">0</span></div>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="typeDonut" width="200" height="200"></canvas>
+              <div class="small muted" id="chartLabel">Type breakdown</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Review -->
+        <div id="reviewView" style="display:none;">
+          <h1>Achievement Review</h1>
+          <div class="card">
+            <!-- top toolbar: export/add on right -->
+            <div class="filter-toolbar">
+              <div class="spacer"></div>
+              <div style="display:flex; gap:12px;">
+                <button class="btn btn-primary" id="exportPendingBtn">Export Pending (CSV)</button>
+                <button class="btn btn-success" id="openAddBtn">Add Achievement</button>
+              </div>
+            </div>
+
+            <!-- filters single straight row -->
+            <div style="margin-bottom:10px;">
+              <div class="filter-row">
+                <div class="form-item">
+                  <label class="small">Status</label>
+                  <select id="filterStatus">
+                    <option value="">All Statuses</option>
+                    <option>Pending</option>
+                    <option>Approved</option>
+                    <option>Rejected</option>
+                  </select>
+                </div>
+
+                <div class="form-item">
+                  <label class="small">Type</label>
+                  <select id="filterType">
+                    <option value="">All Types</option>
+                    <option>Workshop</option>
+                    <option>Symposium</option>
+                    <option>Conference</option>
+                    <option>Seminar</option>
+                    <option>Competition</option>
+                    <option>Certification</option>
+                    <option>Project</option>
+                    <option>Sport</option>
+                    <option>Cultural</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+
+                <div class="form-item">
+                  <label class="small">Date</label>
+                  <input type="date" id="filterDate" />
+                </div>
+
+                <div style="flex:1;">
+                  <label class="small">Search</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="filterSearch" placeholder="Search title..." />
+                    <button class="btn-ghost" id="clearFilters" style="align-self:center;">Clear</button>
+                  </div>
+                </div>
+
+                <!-- NEW: Action filter -->
+                <div class="form-item" style="min-width:150px;">
+                  <label class="small">Actions</label>
+                  <select id="filterAction" title="Show only view or all actions">
+                    <option value="">All</option>
+                    <option value="view">View Only</option>
+                  </select>
+                </div>
+
+              </div>
+            </div>
+
+            <table class="table" id="achievementsTable">
+              <thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="achTableBody">
+                <tr><td colspan="5" class="small" style="padding:28px 18px;text-align:center;color:var(--muted)">No achievements found matching the criteria.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Student -->
+        <div id="studentView" style="display:none;">
+          <h1>Search Student Achievements</h1>
+          <div class="card">
+            <div style="display:flex; gap:12px;">
+              <div style="flex:1">
+                <label class="small">Student Registration Number (RegNo)</label>
+                <input type="text" id="studentRegNoInput" placeholder="Enter student regno (e.g., 12345)" />
+              </div>
+              <div style="align-self:flex-end">
+                <button class="btn btn-primary" id="searchStudentAchievementBtn">Search</button>
+              </div>
+            </div>
+
+            <table class="table" style="margin-top:18px;">
+              <thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th><th>Details</th></tr></thead>
+              <tbody id="studentAchievementsTableBody">
+                <tr><td colspan="5" class="small" style="padding:28px 18px;text-align:center;color:var(--muted)">Enter a student RegNo and click Search.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Upload -->
+        <div id="uploadView" style="display:none;">
+          <h1>Upload New Achievement (Self/Group)</h1>
+          <div class="card">
+            <form id="uploadForm">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+                <div style="grid-column:1 / -1;">
+                  <label>Achievement Title *</label>
+                  <input type="text" id="achTitle" placeholder="e.g., Guided Students to State-Level Project Win" required />
+                </div>
+
+                <div>
+                  <label>Department *</label>
+                  <select id="achCourse">
+                    <option value="">Select Department</option>
+                    <option>DEPARTMENT OF COMPUTER APPLICATIONS</option>
+                    <option>OTHER</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Type of Achievement *</label>
+                  <select id="achType">
+                    <option value="">Select Type</option>
+                    <option>Workshop</option>
+                    <option>Symposium</option>
+                    <option>Conference</option>
+                    <option>Seminar</option>
+                    <option>Competition</option>
+                    <option>Certification</option>
+                    <option>Project</option>
+                    <option>Sport</option>
+                    <option>Cultural</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+
+                <div style="grid-column:1 / -1;">
+                  <label>Date of Achievement *</label>
+                  <input type="date" id="achDate" required />
+                </div>
+
+                <div style="grid-column:1 / -1;">
+                  <label>Description</label>
+                  <textarea id="achDescription" rows="4" placeholder="Briefly describe the achievement and your role..."></textarea>
+                </div>
+
+                <div style="grid-column:1 / -1;">
+                  <label>Proof URL Link *</label>
+                  <input type="url" id="achProofLink" placeholder="https://drive.google.com/..." required />
+                </div>
+              </div>
+
+              <div style="margin-top:14px; display:flex; gap:12px; justify-content:flex-end">
+                <button type="button" class="btn-ghost" id="cancelUpload">Cancel</button>
+                <button type="submit" class="btn btn-success" id="submitAchievementBtn">Submit Achievement</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <!-- Firebase compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- same firebase-config.js you already use - must set window.auth and window.db -->
+  <script src="firebase-config.js"></script>
+
+  <script>
+    // --- State & DOM refs ---
+    const auth = window.auth;
+    const db = window.db;
+    let currentUserId = null;
+    let currentUserProfile = null;
+    let donutChart = null;
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalContent = document.getElementById('modalContent');
+
+    const navDashboard = document.getElementById('navDashboard');
+    const navReview = document.getElementById('navReview');
+    const navStudent = document.getElementById('navStudent');
+    const navUpload = document.getElementById('navUpload');
+
+    const dashboardView = document.getElementById('dashboardView');
+    const reviewView = document.getElementById('reviewView');
+    const studentView = document.getElementById('studentView');
+    const uploadView = document.getElementById('uploadView');
+
+    const profileNameHeader = document.getElementById('profileNameHeader');
+    const profileInitial = document.getElementById('profileInitial');
+    const avatarInitial = document.getElementById('avatarInitial');
+    const welcomeHeading = document.getElementById('welcomeHeading');
+    const profileName = document.getElementById('profileName');
+    const profileRole = document.getElementById('profileRole');
+    const profileEmail = document.getElementById('profileEmail');
+    const profileSubject = document.getElementById('profileSubject');
+    const profileReg = document.getElementById('profileReg');
+    const profileDob = document.getElementById('profileDob');
+    const statTotal = document.getElementById('statTotal');
+    const statPending = document.getElementById('statPending');
+    const statApproved = document.getElementById('statApproved');
+    const statRejected = document.getElementById('statRejected');
+
+    const filterStatus = document.getElementById('filterStatus');
+    const filterType = document.getElementById('filterType');
+    const filterDate = document.getElementById('filterDate');
+    const filterSearch = document.getElementById('filterSearch');
+    const clearFilters = document.getElementById('clearFilters');
+    const exportPendingBtn = document.getElementById('exportPendingBtn');
+    const openAddBtn = document.getElementById('openAddBtn');
+    const achTableBody = document.getElementById('achTableBody');
+    const filterAction = document.getElementById('filterAction'); // NEW
+
+    const uploadForm = document.getElementById('uploadForm');
+    const submitAchievementBtn = document.getElementById('submitAchievementBtn');
+    const achTitleInput = document.getElementById('achTitle');
+    const achCourseSelect = document.getElementById('achCourse');
+    const achTypeSelect = document.getElementById('achType');
+    const achDateInput = document.getElementById('achDate');
+    const achDescription = document.getElementById('achDescription');
+    const achProofLink = document.getElementById('achProofLink');
+    const cancelUpload = document.getElementById('cancelUpload');
+
+    const studentRegNoInput = document.getElementById('studentRegNoInput');
+    const searchStudentAchievementBtn = document.getElementById('searchStudentAchievementBtn');
+    const studentAchievementsTableBody = document.getElementById('studentAchievementsTableBody');
+
+    function showView(view) {
+      dashboardView.style.display = view === 'dashboard' ? 'block' : 'none';
+      reviewView.style.display = view === 'review' ? 'block' : 'none';
+      studentView.style.display = view === 'student' ? 'block' : 'none';
+      uploadView.style.display = view === 'upload' ? 'block' : 'none';
+      navDashboard.classList.toggle('active', view === 'dashboard');
+      navReview.classList.toggle('active', view === 'review');
+      navStudent.classList.toggle('active', view === 'student');
+      navUpload.classList.toggle('active', view === 'upload');
+    }
+
+    navDashboard.addEventListener('click', ()=> showView('dashboard'));
+    navReview.addEventListener('click', ()=> { showView('review'); loadAchievementsForFaculty(); });
+    navStudent.addEventListener('click', ()=> showView('student'));
+    navUpload.addEventListener('click', ()=> showView('upload'));
+
+    function openModal(html) {
+      modalContent.innerHTML = html; modalBackdrop.style.display = 'flex';
+    }
+    function closeModal() { modalBackdrop.style.display = 'none'; modalContent.innerHTML = ''; }
+    modalBackdrop.addEventListener('click', (e) => { if(e.target === modalBackdrop) closeModal(); });
+
+    function renderTypeDonut(typeCounts) {
+      const ctx = document.getElementById('typeDonut').getContext('2d');
+      const labels = Object.keys(typeCounts);
+      const data = Object.values(typeCounts);
+      if(donutChart) donutChart.destroy();
+      donutChart = new Chart(ctx, {
+        type:'doughnut',
+        data:{labels, datasets:[{data, backgroundColor: ['#0d6efd','#20c997','#fd7e14','#6f42c1','#e83e8c','#198754']}]},
+        options:{plugins:{legend:{display:false}}, cutout:'70%'}
+      });
+      document.getElementById('chartLabel').textContent = labels.length ? labels[0] : 'No data';
+    }
+
+    function escapeHtml(str) {
+      if(str === undefined || str === null) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // load achievements for this faculty (applies filters)
+    async function loadAchievementsForFaculty() {
+      if(!currentUserId) return;
+      const statusFilter = filterStatus.value;
+      const typeFilter = filterType.value;
+      const dateFilter = filterDate.value;
+      const searchFilter = filterSearch.value.trim().toLowerCase();
+      const actionFilter = (filterAction.value || '').toLowerCase(); // NEW
+
+      achTableBody.innerHTML = '<tr><td colspan="5" style="padding:22px;text-align:center;color:var(--muted)">Loading achievements...</td></tr>';
+
+      try {
+        const snap = await db.ref('achievements').orderByChild('uploaderId').equalTo(currentUserId).once('value');
+        const data = snap.val() || {};
+        let items = Object.keys(data).map(k=>({ id:k, ...data[k] }));
+        if(statusFilter) items = items.filter(i => (i.status||'').toLowerCase() === statusFilter.toLowerCase());
+        if(typeFilter) items = items.filter(i => (i.type||'').toLowerCase() === typeFilter.toLowerCase());
+        if(dateFilter) items = items.filter(i => (i.date||'').startsWith(dateFilter));
+        if(searchFilter) items = items.filter(i => (i.title||'').toLowerCase().includes(searchFilter));
+
+        if(items.length === 0) {
+          achTableBody.innerHTML = '<tr><td colspan="5" style="padding:22px;text-align:center;color:var(--muted)">No achievements found matching the criteria.</td></tr>';
+          return;
+        }
+
+        achTableBody.innerHTML = '';
+        items.forEach(r => {
+          const statusClass = (r.status||'').toLowerCase();
+          // If actionFilter is "view", only include the View button. Otherwise include View/Edit/Delete.
+          const actionsHtml = (actionFilter === 'view')
+            ? `<button data-id="${r.id}" class="viewBtn" style="background:#e6f4ea;color:#1b6d2f;border-radius:8px;padding:6px 10px;border:none;font-weight:700">View</button>`
+            : `<button data-id="${r.id}" class="viewBtn" style="background:#e6f4ea;color:#1b6d2f;border-radius:8px;padding:6px 10px;border:none;font-weight:700">View</button>
+               <button data-id="${r.id}" class="editBtn">Edit</button>
+               <button data-id="${r.id}" class="deleteBtn" style="background:#fff0f0;border:1px solid #f5c6cb;border-radius:8px;padding:6px 8px">Delete</button>`;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${escapeHtml(r.title||'-')}</td>
+            <td>${escapeHtml(r.type||'-')}</td>
+            <td>${escapeHtml(r.date||'-')}</td>
+            <td><span class="status-badge ${statusClass}">${escapeHtml(r.status||'-')}</span></td>
+            <td class="actions">${actionsHtml}</td>
+          `;
+          achTableBody.appendChild(tr);
+        });
+
+        // Attach handlers after rendering
+        document.querySelectorAll('.viewBtn').forEach(b => b.addEventListener('click', () => openViewModal(b.dataset.id)));
+        // Only hook edit/delete when they exist (i.e. actionFilter != 'view')
+        if(filterAction.value !== 'view') {
+          document.querySelectorAll('.editBtn').forEach(b => b.addEventListener('click', () => openEditModal(b.dataset.id)));
+          document.querySelectorAll('.deleteBtn').forEach(b => {
+            b.addEventListener('click', async () => {
+              const id = b.dataset.id;
+              if(confirm('Delete achievement? This cannot be undone.')) {
+                try { await db.ref('achievements/' + id).remove(); loadAchievementsForFaculty(); loadDashboardStats(); }
+                catch(err){ alert('Delete failed: ' + err.message); }
+              }
+            });
+          });
+        }
+
+      } catch(err) {
+        achTableBody.innerHTML = '<tr><td colspan="5" style="padding:22px;text-align:center;color:var(--muted)">Error loading data.</td></tr>';
+        console.error(err);
+      }
+    }
+
+    async function openEditModal(id) {
+      try {
+        const snap = await db.ref('achievements/' + id).once('value');
+        const a = snap.val();
+        if(!a) { alert('Record not found'); return; }
+
+        const html = `
+          <h3>Edit Achievement</h3>
+          <div style="margin-top:12px;">
+            <label>Title</label>
+            <input id="modalTitle" type="text" value="${escapeHtml(a.title || '')}" style="width:100%;padding:8px;border:1px solid #e6e9ec;border-radius:8px" />
+            <div style="display:flex; gap:12px; margin-top:8px;">
+              <div style="flex:1"><label>Type</label>
+                <select id="modalType" style="width:100%;padding:8px;border:1px solid #e6e9ec;border-radius:8px">
+                  <option ${a.type==='Workshop'?'selected':''}>Competition</option>
+                  <option ${a.type==='Symposium'?'selected':''}>Competition</option>
+                  <option ${a.type==='Conference'?'selected':''}>Competition</option>
+                  <option ${a.type==='seminar'?'selected':''}>Competition</option>
+                  <option ${a.type==='Competition'?'selected':''}>Competition</option>
+                  <option ${a.type==='Certification'?'selected':''}>Certification</option>
+                  <option ${a.type==='Project'?'selected':''}>Project</option>
+                  <option ${a.type==='Sport'?'selected':''}>Sport</option>
+                  <option ${a.type==='Cultural'?'selected':''}>Cultural</option>
+                  <option ${a.type==='Other'?'selected':''}>Other</option>
+                </select>
+              </div>
+              <div style="flex:1"><label>Date</label><input id="modalDate" type="date" value="${a.date || ''}" style="width:100%;padding:8px;border:1px solid #e6e9ec;border-radius:8px" /></div>
+            </div>
+            <div style="margin-top:10px;">
+              <label>Description</label>
+              <textarea id="modalDesc" rows="4" style="width:100%;padding:8px;border:1px solid #e6e9ec;border-radius:8px">${escapeHtml(a.description||'')}</textarea>
+            </div>
+            <div style="margin-top:10px;">
+              <label>Proof URL</label>
+              <input id="modalProof" type="url" value="${escapeHtml(a.proofValue || '')}" style="width:100%;padding:8px;border:1px solid #e6e9ec;border-radius:8px" />
+            </div>
+            <div class="modal-controls" style="margin-top:14px;">
+              <button class="btn-ghost" id="modalCancel">Cancel</button>
+              <button class="btn btn-primary" id="modalSave">Save Changes</button>
+            </div>
+          </div>
+        `;
+        openModal(html);
+
+        document.getElementById('modalCancel').addEventListener('click', closeModal);
+        document.getElementById('modalSave').addEventListener('click', async ()=> {
+          const upd = {
+            title: document.getElementById('modalTitle').value.trim(),
+            type: document.getElementById('modalType').value,
+            date: document.getElementById('modalDate').value,
+            description: document.getElementById('modalDesc').value.trim(),
+            proofValue: document.getElementById('modalProof').value.trim()
+          };
+          try {
+            await db.ref('achievements/' + id).update(upd);
+            closeModal();
+            loadAchievementsForFaculty();
+            loadDashboardStats();
+          } catch(err) { alert('Update failed: ' + err.message); }
+        });
+      } catch(err) { alert('Error loading record: ' + err.message); }
+    }
+
+    async function openViewModal(id) {
+      try {
+        const snap = await db.ref('achievements/' + id).once('value');
+        const a = snap.val();
+        if(!a) { alert('Record not found'); return; }
+
+        const html = `
+          <h3 style="color:#1e7e34">Achievement Details</h3>
+          <div style="margin-top:10px;">
+            <p><strong>Title:</strong> ${escapeHtml(a.title||'')}</p>
+            <p><strong>Type:</strong> ${escapeHtml(a.type||'')}</p>
+            <p><strong>Date:</strong> ${escapeHtml(a.date||'')}</p>
+            <p><strong>Status:</strong> <span style="color:#1e7e34;font-weight:800;">${escapeHtml(a.status||'')}</span></p>
+            <p><strong>Description:</strong> ${escapeHtml(a.description||'')}</p>
+            <p><strong>Proof:</strong> <a href="${escapeHtml(a.proofValue||'#')}" target="_blank">Open link</a></p>
+            <div style="margin-top:12px; text-align:right;"><button class="btn-ghost" id="closeViewBtn">Close</button></div>
+          </div>
+        `;
+        openModal(html);
+        document.getElementById('closeViewBtn').addEventListener('click', closeModal);
+      } catch(err) { alert('Error loading record: ' + err.message); }
+    }
+
+    exportPendingBtn.addEventListener('click', async ()=> {
+      if(!currentUserId) return alert('Not signed in');
+      try {
+        const snap = await db.ref('achievements').orderByChild('uploaderId').equalTo(currentUserId).once('value');
+        const data = snap.val() || {};
+        const rows = Object.keys(data).map(k => ({ id:k, ...data[k] })).filter(r => (r.status||'').toLowerCase() === 'pending');
+        if(rows.length === 0) return alert('No pending achievements to export.');
+
+        const headers = ['Title','Uploader','Type','Date','Status','Description','Proof'];
+        const csv = [headers.join(',')].concat(rows.map(r => {
+          return [
+            safeCsv(r.title),
+            safeCsv(r.uploader || ''),
+            safeCsv(r.type || ''),
+            safeCsv(r.date || ''),
+            safeCsv(r.status || ''),
+            safeCsv(r.description || ''),
+            safeCsv(r.proofValue || '')
+          ].join(',');
+        })).join('\n');
+
+        const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'pending_achievements.csv'; document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+
+      } catch(err) { alert('Export failed: ' + err.message); }
+    });
+
+    function safeCsv(str) {
+      if(!str) return '';
+      return '"' + String(str).replace(/"/g,'""') + '"';
+    }
+
+    // filter wiring
+    [filterStatus, filterType, filterDate, filterSearch, filterAction].forEach(inp => {
+      inp.addEventListener('change', loadAchievementsForFaculty);
+      inp.addEventListener('keyup', (e) => { if(e.key === 'Enter') loadAchievementsForFaculty(); });
+    });
+    clearFilters.addEventListener('click', ()=> {
+      filterStatus.value = ''; filterType.value=''; filterDate.value=''; filterSearch.value=''; filterAction.value='';
+      loadAchievementsForFaculty();
+    });
+
+    openAddBtn.addEventListener('click', ()=> showView('upload'));
+
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if(!currentUserProfile || !currentUserId) { alert('Profile not loaded'); return; }
+      const title = achTitleInput.value.trim();
+      const course = achCourseSelect.value || currentUserProfile.course || '-';
+      const type = achTypeSelect.value;
+      const date = achDateInput.value;
+      const desc = achDescription.value.trim();
+      const proof = achProofLink.value.trim();
+
+      if(!title || !type || !date || !proof) { alert('Please fill required fields'); return; }
+
+      const newAch = {
+        title,
+        course,
+        type,
+        date,
+        description: desc,
+        uploader: currentUserProfile.name || 'Faculty',
+        uploaderId: currentUserId,
+        uploaderRole: 'faculty',
+        department: course,
+        proofValue: proof,
+        proofType: 'url',
+        status: 'Pending',
+        submittedAt: new Date().toISOString()
+      };
+      submitAchievementBtn.disabled = true;
+      try {
+        await db.ref('achievements').push(newAch);
+        alert('Submission successful — sent for admin approval.');
+        uploadForm.reset();
+        loadAchievementsForFaculty();
+        loadDashboardStats();
+        showView('review');
+      } catch(err) {
+        alert('Submission failed: ' + err.message);
+      } finally { submitAchievementBtn.disabled = false; }
+    });
+
+    cancelUpload.addEventListener('click', ()=> { uploadForm.reset(); showView('dashboard'); });
+
+    // Student search: show View + Open Proof (View opens modal using achievement id)
+    searchStudentAchievementBtn.addEventListener('click', async () => {
+      const reg = studentRegNoInput.value.trim().toUpperCase();
+      if(!reg) return alert('Enter a regno');
+      studentAchievementsTableBody.innerHTML = '<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--muted)">Searching...</td></tr>';
+      try {
+        const userSnap = await db.ref('users').orderByChild('regNo').equalTo(reg).once('value');
+        const users = userSnap.val();
+        if(!users) { studentAchievementsTableBody.innerHTML = '<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--muted)">No student found</td></tr>'; return; }
+        const uid = Object.keys(users)[0];
+        const snap = await db.ref('achievements').orderByChild('uploaderId').equalTo(uid).once('value');
+        const data = snap.val() || {};
+        const keys = Object.keys(data);
+        if(keys.length === 0) {
+          studentAchievementsTableBody.innerHTML = '<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--muted)">No achievements for this student.</td></tr>';
+          return;
+        }
+        studentAchievementsTableBody.innerHTML = '';
+        // For each achievement include View (open modal) and Open Proof
+        keys.forEach(k=>{
+          const r = data[k];
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${escapeHtml(r.title||'')}</td>
+            <td>${escapeHtml(r.type||'')}</td>
+            <td>${escapeHtml(r.date||'')}</td>
+            <td>${escapeHtml(r.status||'')}</td>
+            <td>
+              <button class="btn-ghost viewStudentBtn" data-id="${k}" style="margin-right:8px">View</button>
+              <button class="btn-ghost openProofBtn" data-proof="${escapeHtml(r.proofValue||'')}" >Open Proof</button>
+            </td>
+          `;
+          studentAchievementsTableBody.appendChild(tr);
+        });
+
+        // attach handlers
+        document.querySelectorAll('.viewStudentBtn').forEach(b => b.addEventListener('click', (e) => {
+          const id = e.currentTarget.dataset.id;
+          openViewModal(id);
+        }));
+        document.querySelectorAll('.openProofBtn').forEach(b => b.addEventListener('click', (e) => {
+          const url = e.currentTarget.dataset.proof;
+          if(!url) return alert('No proof link available');
+          window.open(url, '_blank');
+        }));
+
+      } catch(err) {
+        studentAchievementsTableBody.innerHTML = '<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--muted)">Error</td></tr>';
+        console.error(err);
+      }
+    });
+
+    async function loadDashboardStats() {
+      if(!currentUserId) return;
+      try {
+        const snap = await db.ref('achievements').orderByChild('uploaderId').equalTo(currentUserId).once('value');
+        const data = snap.val() || {};
+        const keys = Object.keys(data);
+        const total = keys.length;
+        let pending = 0, approved = 0, rejected = 0;
+        const typeCounts = {};
+        keys.forEach(k=>{
+          const r = data[k];
+          const st = (r.status || '').toLowerCase();
+          if(st === 'pending') pending++;
+          else if(st === 'approved') approved++;
+          else if(st === 'rejected') rejected++;
+          const t = r.type || 'Other';
+          typeCounts[t] = (typeCounts[t] || 0) + 1;
+        });
+        statTotal.textContent = total;
+        statPending.textContent = pending;
+        statApproved.textContent = approved;
+        statRejected.textContent = rejected;
+        renderTypeDonut(typeCounts);
+      } catch(err) { console.error(err); }
+    }
+
+    async function loadProfile(uid) {
+      try {
+        const snap = await db.ref('users/' + uid).once('value');
+        const profile = snap.val() || {};
+        currentUserProfile = profile;
+        const name = profile.name || 'Faculty';
+        profileNameHeader.textContent = name;
+        profileInitial.textContent = (name[0] || 'S').toUpperCase();
+        avatarInitial.textContent = (name[0] || 'S').toUpperCase();
+        welcomeHeading.textContent = `Welcome, ${name}`;
+        profileName.textContent = `${name}`;
+        profileRole.textContent = (profile.role || 'FACULTY').toUpperCase();
+        profileEmail.textContent = profile.email || '-';
+        profileSubject.textContent = profile.subject || '-';
+        profileReg.textContent = profile.regNo || '-';
+        profileDob.textContent = profile.dob || '-';
+        document.getElementById('leftLoggedName').textContent = name;
+        await loadDashboardStats();
+        if(reviewView.style.display === 'block') loadAchievementsForFaculty();
+      } catch(err) { console.error('Error loading profile', err); }
+    }
+
+    auth.onAuthStateChanged(async user => {
+      if(!user) { window.location.href = 'login.html'; return; }
+      currentUserId = user.uid;
+      await loadProfile(currentUserId);
+      showView('dashboard');
+    });
+
+    document.getElementById('logoutBtnSidebar').addEventListener('click', async ()=> {
+      try { await auth.signOut(); window.location.href = 'login.html'; } catch(err){ alert('Logout failed'); }
+    });
+  </script>
+</body>
+</html>

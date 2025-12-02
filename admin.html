@@ -1,0 +1,1326 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- jsPDF & AutoTable for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    /* (same styles as in your file; omitted here for brevity in this snippet block)
+       Use the styles from your provided admin file — keep them identical. */
+    :root{--color-primary:#007bff;--color-secondary:#343a40;--color-background:#f8f9fa;--color-text:#212529;--card-bg:#ffffff;--muted:#6c757d;--success:#28a745;--danger:#dc3545;--warning:#ffc107;--sidebar-width:240px;--radius:8px;--shadow-sm:0 1px 3px rgba(0,0,0,0.05);--shadow-md:4px 12px rgba(0,0,0,0.08)}*{box-sizing:border-box}body{margin:0;font-family:'Inter',sans-serif;background:var(--color-background);color:var(--color-text);-webkit-font-smoothing:antialiased;line-height:1.5}#progressBarContainer{height:3px;width:100%;position:fixed;top:0;left:0;z-index:9999;background-color:transparent}#progressBar{height:100%;width:0%;background-color:var(--color-primary);transition:width .28s linear}.main-layout{display:flex;min-height:100vh}.sidebar{width:var(--sidebar-width);background:var(--color-secondary);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:20px;box-shadow:2px 0 6px rgba(0,0,0,0.1)}.logo{font-weight:900;font-size:1.4rem;text-align:center;padding:10px 0;color:var(--color-primary);border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:10px}.nav-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}.nav-list a{display:flex;gap:10px;align-items:center;padding:12px;border-radius:var(--radius);color:#ced4da;text-decoration:none;transition:all .2s}.nav-list a.active,.nav-list a:hover{background:rgba(255,255,255,0.1);color:white}.nav-list a.active{color:var(--warning);font-weight:700}.main-content-wrapper{flex:1;display:flex;flex-direction:column}.main-header{display:flex;justify-content:flex-end;align-items:center;padding:12px 28px;background:var(--card-bg);border-bottom:1px solid #e9ecef;box-shadow:var(--shadow-sm)}.profile-view{display:flex;align-items:center;gap:12px}.profile-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--color-primary);color:white;font-weight:600;font-size:1rem}.header-actions{display:flex;gap:8px;align-items:center}.admin-panel{padding:30px 28px}h1{margin:0 0 20px;font-size:1.8rem;font-weight:700}.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:25px}.stat-card{background:var(--card-bg);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow-md);border-left:4px solid var(--color-primary);display:flex;justify-content:space-between;align-items:center;transition:transform .2s}.stat-card:hover{transform:translateY(-2px)}.stat-card .label{color:var(--muted);font-size:.9rem;margin-bottom:4px}.stat-card .count{font-size:2.2rem;font-weight:800;color:var(--color-text)}.stat-card div:last-child{font-size:1.8rem}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px}.chart-container{background:var(--card-bg);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow-md);height:400px;display:flex;flex-direction:column}.chart-container h3{margin-top:0;border-bottom:1px solid #e9ecef;padding-bottom:10px;color:var(--color-primary)}.chart-canvas-wrapper{flex-grow:1;position:relative}.top-actions{display:flex;gap:10px;justify-content:flex-end;margin-bottom:20px;flex-wrap:wrap}.btn{padding:10px 18px;border-radius:var(--radius);border:none;cursor:pointer;font-weight:600;transition:background .2s,box-shadow .2s}.btn-primary{background:var(--color-primary);color:white;box-shadow:0 2px 4px rgba(0,123,255,0.3)}.btn-primary:hover{background:#0056b3}.btn-danger{background:var(--danger);color:white;box-shadow:0 2px 4px rgba(220,53,69,0.3)}.btn-danger:hover{background:#bd2130}.btn-ghost{background:transparent;border:1px solid var(--muted);color:var(--muted)}.btn-ghost:hover{background:#e9ecef;color:var(--color-text)}.btn-success{background:var(--success);color:white;box-shadow:0 2px 4px rgba(40,167,69,0.3)}.btn-success:hover{background:#1e7e34}.btn-warning{background:var(--warning);color:#333;box-shadow:0 2px 4px rgba(255,193,7,0.3)}.btn-warning:hover{background:#e0a800}.filter-search-box{background:var(--card-bg);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:20px;border:1px solid #dee2e6}.filter-search-controls{display:flex;gap:15px;flex-wrap:wrap}.filter-group{min-width:180px;flex:1}.table-container{background:var(--card-bg);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow-md);overflow-x:auto}.achievement-table{width:100%;border-collapse:separate;border-spacing:0;min-width:900px}.achievement-table th,.achievement-table td{padding:14px 12px;text-align:left;font-size:.9rem}.achievement-table th{background:#f1f3f5;color:var(--muted);font-weight:600;text-transform:uppercase;font-size:.75rem;border-top:1px solid #dee2e6;border-bottom:2px solid #dee2e6;position:sticky;top:0;z-index:10}.achievement-table tbody tr{border-bottom:1px solid #e9ecef}.achievement-table tbody tr:last-child{border-bottom:none}.achievement-table tbody tr:hover{background:#f8f9fa}.row-actions{display:flex;gap:8px}.status-badge{padding:4px 10px;border-radius:5px;font-weight:700;font-size:.7rem;display:inline-block;text-transform:uppercase}.status-pending{background:var(--warning);color:#333}.status-approved{background:var(--success);color:white}.status-rejected{background:var(--danger);color:white}.modal-overlay{position:fixed;inset:0;background:rgba(11,22,34,0.7);display:none;align-items:center;justify-content:center;z-index:1200;transition:opacity .2s}.modal-content{background:var(--card-bg);padding:25px;border-radius:12px;width:95%;max-width:680px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(-20px);opacity:0;transition:transform .3s,opacity .3s}.modal-overlay.active .modal-content{transform:translateY(0);opacity:1}.modal-grid{display:grid;grid-template-columns:1fr;gap:15px}label{display:block;margin-bottom:5px;font-weight:600;color:var(--muted);font-size:.85rem}input[type="text"],input[type="search"],input[type="email"],select,textarea,input[type="date"]{width:100%;padding:10px 12px;border-radius:var(--radius);border:1px solid #ced4da;background:var(--color-background);transition:border-color .2s}input:focus,select:focus,textarea:focus{border-color:var(--color-primary);outline:none;box-shadow:0 0 0 2px rgba(0,123,255,0.2)}.small{font-size:.85rem;color:var(--muted)}.hidden{display:none}@media (max-width:900px){.main-layout{flex-direction:column}.sidebar{width:100%;padding:15px 20px;flex-direction:row;justify-content:space-between;align-items:center;gap:20px;height:auto}.logo{font-size:1.2rem;margin-bottom:0;border-bottom:none;text-align:left}.nav-list{flex-direction:row;gap:10px;flex-wrap:wrap}.nav-list a{padding:8px 12px;font-size:.9rem}.admin-panel{padding:20px}.filter-search-controls{flex-direction:column}.top-actions{justify-content:center}.achievement-table{min-width:600px}.chart-grid{grid-template-columns:1fr}.chart-container{height:350px}}@media (max-width:576px){.sidebar{flex-direction:column;align-items:stretch}.nav-list{justify-content:center}.modal-content{padding:15px}}
+  </style>
+</head>
+<body>
+  <div id="progressBarContainer"><div id="progressBar"></div></div>
+
+  <div class="main-layout">
+    <aside class="sidebar">
+      <div class="logo">CA-SURVEY</div>
+      <ul class="nav-list">
+        <li><a href="#" id="navDashboard" class="active" data-view="dashboardView">🏠 Dashboard</a></li>
+        <li><a href="#" id="navAchievement" data-view="achievementView">🏆 Achievements</a></li>
+        <li><a href="#" id="navVisualization" data-view="visualizationView">📊 Visualization</a></li>
+        <li><a href="#" id="navUserManagement" data-view="userManagementView">👥 Users</a></li>
+      </ul>
+      <div style="margin-top:auto;font-size:0.85rem;color:rgba(255,255,255,0.7);line-height:1.4">
+        <div>Logged in as <strong id="headerProfileName">Loading...</strong></div>
+        <button id="logoutBtn" class="btn btn-ghost" style="margin-top:12px;width:100%;border-color:rgba(255,255,255,0.3);color:white;text-align:center;">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-content-wrapper">
+      <header class="main-header">
+        <div></div>
+        <div class="header-actions">
+          <span style="font-weight:600; color:var(--color-text)" id="headerProfileName2">Loading...</span>
+          <div class="profile-view">
+            <div class="profile-icon">A</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-panel">
+        <section id="dashboardView">
+          <h1>Dashboard Overview</h1>
+          <div class="stats-grid">
+            <div class="stat-card" style="border-left-color:var(--success);"><div><div class="label">Total Faculty</div><div class="count" id="countFaculty">0</div></div><div>👨‍🏫</div></div>
+            <div class="stat-card" style="border-left-color:var(--color-primary);"><div><div class="label">Total Students</div><div class="count" id="countStudent">0</div></div><div>🧑‍🎓</div></div>
+            <div class="stat-card" style="border-left-color:var(--warning);"><div><div class="label">Faculty Achievements</div><div class="count" id="countFacAch">0</div></div><div>🏅</div></div>
+            <div class="stat-card" style="border-left-color:var(--danger);"><div><div class="label">Student Achievements</div><div class="count" id="countStuAch">0</div></div><div>🎖️</div></div>
+          </div>
+        </section>
+
+        <section id="visualizationView" style="display:none">
+            <h1>Data Visualization</h1>
+            <p class="small" style="margin-bottom: 20px;">
+                Visual data based on registered users and submitted achievements.
+            </p>
+            <div class="chart-grid">
+                <div class="chart-container">
+                    <h3>Achievements by Role (Faculty/Student)</h3>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="achievementsByRoleChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Student Achievements by Course/Dept</h3>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="studentAchByDeptChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Registered Students by Year</h3>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="studentsByYearChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="achievementView" style="display:none">
+          <h1>Achievements Management</h1>
+
+          <div class="top-actions">
+            <button id="bulkApproveBtn" class="btn btn-success" disabled>Bulk Approve Selected (0)</button>
+            <button id="exportCsvAchBtn" class="btn btn-primary">Export CSV</button>
+            <button id="exportPdfAchBtn" class="btn btn-ghost">Export PDF</button>
+          </div>
+
+          <div class="filter-search-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+              <h3 style="margin:0;font-size:1.25rem;color:var(--color-secondary)">Filters & Search</h3>
+              <div class="small">Use filters to narrow results</div>
+            </div>
+            <div class="filter-search-controls">
+              <div class="filter-group">
+                <label for="statusFilter">Status</label>
+                <select id="statusFilter">
+                  <option value="All">All</option>
+                  <option value="Pending" selected>Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="roleFilter">Role</label>
+                <select id="roleFilter">
+                  <option value="All">All Roles</option>
+                  <option value="student">Student</option>
+                  <option value="faculty">Faculty</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="deptFilter">Department</label>
+                <select id="deptFilter">
+                  <option value="All Departments">All Departments</option>
+                  <option>CYBER SECURITY</option>
+                  <option>MCA</option>
+                  <option>DA</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="startDateFilter">Start Date</label>
+                <input id="startDateFilter" type="date" />
+              </div>
+              <div class="filter-group">
+                <label for="endDateFilter">End Date</label>
+                <input id="endDateFilter" type="date" />
+              </div>
+              <div class="filter-group">
+                <label for="searchQuery">Search (Title, Contributor)</label>
+                <input id="searchQuery" type="search" placeholder="Search title or uploader..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <h3 style="margin-top:0; color:var(--color-secondary); font-size:1.1rem">All Achievements</h3>
+            <table class="achievement-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="selectAll" /></th>
+                  <th>Title</th>
+                  <th>Uploader</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Type</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="achievementTableBody"><tr><td colspan="9" style="text-align:center;padding:20px; color:var(--muted)">Loading data...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="userManagementView" style="display:none">
+          <h1>User Management</h1>
+          <div class="top-actions" style="justify-content:flex-start">
+            <button id="showAddUserModalBtn" class="btn btn-primary">➕ Add New User</button>
+            <button id="importCsvUserBtn" class="btn btn-ghost">Import Users (CSV)</button>
+            <button id="exportCsvUserBtn" class="btn btn-primary">Export Users CSV</button>
+            <input type="file" id="importUsersFile" accept=".csv" class="hidden" />
+          </div>
+
+          <div class="table-container" style="margin-top:15px">
+            <h3 style="margin-top:0; color:var(--color-secondary); font-size:1.1rem">Registered Users</h3>
+            <table class="achievement-table">
+              <thead>
+                <tr>
+                  <th>Name</th><th>Role</th><th>Department/Course</th><th>Email</th><th>Reg No</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody"><tr><td colspan="6" style="text-align:center;padding:20px; color:var(--muted)">Loading users...</td></tr></tbody>
+            </table>
+            <div class="small" style="margin-top:12px">Import expects CSV with headers: <code>name,role,email,regNo,course,subject,dob,initialPassword,year</code></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="viewModal" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e9ecef;padding-bottom:10px;margin-bottom:15px">
+        <h3 id="modalTitle" style="margin:0;color:var(--color-primary)">Achievement Details</h3>
+        <button id="closeViewModal" class="btn btn-ghost">Close</button>
+      </div>
+      <div class="modal-grid">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+          <div><label>Title</label><div id="modalTitleText" style="font-weight:600;color:var(--color-text)"></div></div>
+          <div><label>Uploader</label><div id="modalUploader" style="font-weight:600;color:var(--color-text)"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+          <div><label>Department</label><div id="modalDept" class="small"></div></div>
+          <div><label>Date</label><div id="modalDate" class="small"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+          <div><label>Type</label><div id="modalType" class="small"></div></div>
+          <div><label>Status</label><div id="modalStatus" style="font-weight:600;color:var(--color-text)"></div></div>
+        </div>
+        <div>
+          <label>Description</label>
+          <div id="modalDescription" style="font-weight:400;color:var(--color-text); white-space: pre-wrap;"></div>
+        </div>
+        <div>
+          <label>Proof Link/Path</label>
+          <div id="modalProofValue" style="font-weight:600;color:var(--color-text); word-break: break-all;"></div>
+          <p class="small" id="modalProofType"></p>
+        </div>
+        <div>
+          <label for="adminComment">Admin Comment (optional)</label>
+          <textarea id="adminComment" rows="3" placeholder="Notes about approval or rejection..." style="resize:vertical"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:10px;">
+          <button id="rejectSingleBtn" class="btn btn-danger">Reject</button>
+          <button id="approveSingleBtn" class="btn btn-success">Approve</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New User Modal (unchanged) -->
+  <div id="newUserModal" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e9ecef;padding-bottom:10px;margin-bottom:15px">
+        <h3 style="margin:0;color:var(--color-primary)">Create New User</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost">Cancel</button>
+      </div>
+      <form id="newUserForm">
+        <div class="modal-grid">
+          <div><label for="userName">Full Name *</label><input type="text" id="userName" required placeholder="John Doe" /></div>
+          <div><label for="userEmail">Email *</label><input type="email" id="userEmail" required placeholder="john.doe@example.com" /></div>
+          <div><label for="userDOB">Date of Birth (DOB) *</label><input type="date" id="userDOB" required /></div>
+          <div><label for="userRegNo">Registration No. (if student)</label><input type="text" id="userRegNo" placeholder="21BCA000" /></div>
+          <div><label for="userRole">Role *</label>
+            <select id="userRole" required>
+              <option value="">Select Role</option>
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div id="studentFields" style="display:none">
+             <div>
+                <label for="userCourse">Course/Department *</label>
+                <select id="userCourse">
+                    <option value="">Select Course</option>
+                    <option>MCA</option>
+                    <option>DA</option>
+                    <option>CYBER SECURITY</option>
+                </select>
+             </div>
+             <div>
+                <label for="userYear">Year *</label>
+                <select id="userYear">
+                    <option value="">Select Year</option>
+                    <option>1ST YEAR</option>
+                    <option>2ND YEAR</option>
+                    <option>3RD YEAR</option>
+                </select>
+             </div>
+          </div>
+          <div id="facultyFields" style="display:none">
+             <label for="userSubject">Subject (Faculty)</label>
+             <input type="text" id="userSubject" placeholder="Java, Python, etc." />
+          </div>
+          
+          <p class="small" style="grid-column: 1 / -1; margin: 0; color: var(--danger);">
+            *Initial Password will be set to the DOB in **YYYYMMDD** format and stored in the database.
+          </p>
+          <div style="grid-column: 1 / -1; display:flex;gap:10px;justify-content:flex-end;padding-top:10px;">
+            <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create User</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit User Modal (unchanged) -->
+  <div id="editUserModal" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e9ecef;padding-bottom:10px;margin-bottom:15px">
+        <h3 style="margin:0;color:var(--color-primary)">Edit User Details</h3>
+        <button type="button" id="closeEditModalBtn" class="btn btn-ghost">Cancel</button>
+      </div>
+      <form id="editUserForm">
+        <input type="hidden" id="editUserId" />
+        <div class="modal-grid">
+          <div><label for="editUserName">Full Name *</label><input type="text" id="editUserName" required /></div>
+          <div><label for="editUserEmail">Email *</label><input type="email" id="editUserEmail" required readonly style="background:#e9ecef" /></div>
+          <div><label for="editUserRegNo">Registration No.</label><input type="text" id="editUserRegNo" /></div>
+          <div><label for="editUserRole">Role *</label>
+            <select id="editUserRole" required>
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          
+          <div id="editStudentFields">
+             <div>
+                <label for="editUserCourse">Course/Department *</label>
+                <select id="editUserCourse">
+                    <option value="">Select Course</option>
+                    <option>MCA</option>
+                    <option>DA</option>
+                    <option>CYBER SECURITY</option>
+                </select>
+             </div>
+             <div>
+                <label for="editUserYear">Year *</label>
+                <select id="editUserYear">
+                    <option value="">Select Year</option>
+                    <option>1ST YEAR</option>
+                    <option>2ND YEAR</option>
+                    <option>3RD YEAR</option>
+                </select>
+             </div>
+          </div>
+          <div id="editFacultyFields" style="display:none">
+             <label for="editUserSubject">Subject (Faculty)</label>
+             <input type="text" id="editUserSubject" />
+          </div>
+          
+          <div style="grid-column: 1 / -1; display:flex;gap:10px;justify-content:flex-end;padding-top:10px;">
+            <button type="button" id="cancelEditModalBtn" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- your firebase-config.js (same as you posted) -->
+  <script src="firebase-config.js"></script>
+
+  <script>
+    // --- Global Refs ---
+    const auth = window.auth;
+    const db = window.db;
+    let currentAdminName = 'Admin';
+    let allAchievementsData = {};
+    let allUsersData = {};
+    let selectedAchievements = {};
+    let activeCharts = {}; // To store active Chart.js instances
+
+    // DOM refs
+    const views = {
+      dashboardView: document.getElementById('dashboardView'),
+      achievementView: document.getElementById('achievementView'),
+      visualizationView: document.getElementById('visualizationView'),
+      userManagementView: document.getElementById('userManagementView'),
+    };
+    const navLinks = document.querySelectorAll('.nav-list a');
+    const achievementTableBody = document.getElementById('achievementTableBody');
+    const userTableBody = document.getElementById('userTableBody');
+    const countFaculty = document.getElementById('countFaculty');
+    const countStudent = document.getElementById('countStudent');
+    const countFacAch = document.getElementById('countFacAch');
+    const countStuAch = document.getElementById('countStuAch');
+    const progressBar = document.getElementById('progressBar');
+    const headerProfileNameEl = document.getElementById('headerProfileName');
+    const headerProfileNameEl2 = document.getElementById('headerProfileName2');
+    const statusFilter = document.getElementById('statusFilter');
+    const roleFilter = document.getElementById('roleFilter');
+    const deptFilter = document.getElementById('deptFilter');
+    const startDateFilter = document.getElementById('startDateFilter');
+    const endDateFilter = document.getElementById('endDateFilter');
+    const searchQuery = document.getElementById('searchQuery');
+    const bulkApproveBtn = document.getElementById('bulkApproveBtn');
+    const exportCsvAchBtn = document.getElementById('exportCsvAchBtn');
+    const exportPdfAchBtn = document.getElementById('exportPdfAchBtn');
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const importCsvUserBtn = document.getElementById('importCsvUserBtn');
+    const importUsersFile = document.getElementById('importUsersFile');
+    const exportCsvUserBtn = document.getElementById('exportCsvUserBtn');
+
+    // New User Modal Refs
+    const newUserModal = document.getElementById('newUserModal');
+    const showAddUserModalBtn = document.getElementById('showAddUserModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const newUserForm = document.getElementById('newUserForm');
+    const userRole = document.getElementById('userRole');
+    const studentFields = document.getElementById('studentFields');
+    const facultyFields = document.getElementById('facultyFields');
+    const userDOB = document.getElementById('userDOB'); // DOB reference
+    const userYear = document.getElementById('userYear'); // NEW: Year reference
+
+    // Edit User Modal Refs
+    const editUserModal = document.getElementById('editUserModal');
+    const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+    const cancelEditModalBtn = document.getElementById('cancelEditModalBtn');
+    const editUserForm = document.getElementById('editUserForm');
+    const editUserId = document.getElementById('editUserId');
+    const editUserName = document.getElementById('editUserName');
+    const editUserEmail = document.getElementById('editUserEmail');
+    const editUserRegNo = document.getElementById('editUserRegNo');
+    const editUserRole = document.getElementById('editUserRole');
+    const editUserCourse = document.getElementById('editUserCourse');
+    const editUserSubject = document.getElementById('editUserSubject');
+    const editStudentFields = document.getElementById('editStudentFields');
+    const editFacultyFields = document.getElementById('editFacultyFields');
+    const editUserYear = document.getElementById('editUserYear'); // NEW: Year ref
+
+    // View Achievement Modal Refs
+    const viewModal = document.getElementById('viewModal');
+    const closeViewModal = document.getElementById('closeViewModal');
+    const modalTitleText = document.getElementById('modalTitleText');
+    const modalUploader = document.getElementById('modalUploader');
+    const modalDept = document.getElementById('modalDept');
+    const modalDate = document.getElementById('modalDate');
+    const modalType = document.getElementById('modalType');
+    const modalStatus = document.getElementById('modalStatus');
+    const modalDescription = document.getElementById('modalDescription');
+    const modalProofValue = document.getElementById('modalProofValue'); // Proof value ID
+    const modalProofType = document.getElementById('modalProofType');
+    const adminComment = document.getElementById('adminComment');
+    const approveSingleBtn = document.getElementById('approveSingleBtn');
+    const rejectSingleBtn = document.getElementById('rejectSingleBtn');
+
+    // --- Loader Helpers ---
+    let progressTimer;
+    let currentProgress = 0;
+    const progressBarContainer = document.getElementById('progressBarContainer');
+
+    function startProgress() {
+      progressBarContainer.style.opacity = 1;
+      currentProgress = 0;
+      progressBar.style.width = '0%';
+      progressTimer = setInterval(() => {
+        if (currentProgress < 90) {
+          currentProgress += 5;
+          progressBar.style.width = currentProgress + '%';
+        }
+      }, 500);
+    }
+    function finishProgress() {
+      clearTimeout(progressTimer);
+      currentProgress = 100;
+      progressBar.style.width = currentProgress + '%';
+      setTimeout(() => {
+        progressBarContainer.style.opacity = 0;
+        progressBar.style.width = '0%';
+      }, 350);
+    }
+    function showLoader(message = 'Loading...') {
+      startProgress();
+    }
+    function hideLoader() {
+      finishProgress();
+    }
+
+    // Converts date to readable string (e.g., YYYY-MM-DD)
+    function formatDateForDisplay(isoString) {
+      if (!isoString) return '-';
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleDateString('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      } catch (e) {
+        return '-';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str && str !== 0) return '';
+      return String(str).replace(/[&<>"'`=\/]/g, s => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;","/":"&#x2F;","`":"&#x60;","=":"&#x3D;"}[s]));
+    }
+
+    // --- View switching ---
+    function switchView(viewId) {
+      Object.values(views).forEach(v => v.style.display = 'none');
+      if (views[viewId]) views[viewId].style.display = 'block';
+
+      navLinks.forEach(link => link.classList.toggle('active', link.dataset.view === viewId));
+
+      // destroy old charts
+      if (viewId !== 'visualizationView') {
+        destroyCharts();
+      }
+
+      // ensure data loaded
+      if (viewId === 'dashboardView') updateDashboardCounts();
+      if (viewId === 'achievementView') {
+        if (Object.keys(allAchievementsData).length === 0) loadAllAchievements();
+        else applyFiltersAndRender();
+      }
+      if (viewId === 'userManagementView') {
+        if (Object.keys(allUsersData).length === 0) loadAllUsers();
+        else renderUserTable(allUsersData);
+      }
+      if (viewId === 'visualizationView') {
+        if (Object.keys(allUsersData).length === 0 || Object.keys(allAchievementsData).length === 0) {
+            loadAllUsers().then(loadAllAchievements).then(renderVisualizationCharts);
+        } else {
+            renderVisualizationCharts();
+        }
+      }
+    }
+
+    navLinks.forEach(link => link.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchView(link.dataset.view);
+    }));
+
+    // --- Dashboard logic ---
+    function updateDashboardCounts() {
+      const users = Object.values(allUsersData);
+      const facultyCount = users.filter(u => u.role === 'faculty').length;
+      const studentCount = users.filter(u => u.role === 'student').length;
+
+      const achievements = Object.values(allAchievementsData);
+      const facAchCount = achievements.filter(a => a.uploaderRole === 'faculty').length;
+      const stuAchCount = achievements.filter(a => a.uploaderRole === 'student').length;
+
+      countFaculty.textContent = facultyCount;
+      countStudent.textContent = studentCount;
+      countFacAch.textContent = facAchCount;
+      countStuAch.textContent = stuAchCount;
+    }
+
+    // --- Data Loading ---
+    async function loadAllAchievements() {
+      showLoader('Loading achievements...');
+      try {
+        const snap = await db.ref('achievements').once('value');
+        allAchievementsData = snap.val() || {};
+        applyFiltersAndRender();
+        updateDashboardCounts();
+      } catch (e) {
+        console.error('Error loading achievements:', e);
+        achievementTableBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--danger);padding:20px">Error loading data.</td></tr>';
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function loadAllUsers() {
+      showLoader('Loading users...');
+      try {
+        const snap = await db.ref('users').once('value');
+        allUsersData = snap.val() || {};
+        renderUserTable(allUsersData);
+        updateDashboardCounts();
+      } catch (e) {
+        console.error('Error loading users:', e);
+        userTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:20px">Error loading users.</td></tr>';
+      } finally {
+        hideLoader();
+      }
+    }
+
+    // --- Visualization Logic ---
+    function destroyCharts() {
+        for (const chartId in activeCharts) {
+            try { activeCharts[chartId].destroy(); } catch(e){/*ignore*/ }
+        }
+        activeCharts = {};
+    }
+
+    function renderVisualizationCharts() {
+        destroyCharts();
+
+        const facAchCount = Object.values(allAchievementsData).filter(a => a.uploaderRole === 'faculty').length;
+        const stuAchCount = Object.values(allAchievementsData).filter(a => a.uploaderRole === 'student').length;
+
+        activeCharts['achievementsByRoleChart'] = new Chart(document.getElementById('achievementsByRoleChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Faculty', 'Student'],
+                datasets: [{ label: 'Total Achievements', data: [facAchCount, stuAchCount], backgroundColor: ['#28a745','#007bff'] }]
+            },
+            options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}} }
+        });
+
+        const studentAchievements = Object.values(allAchievementsData).filter(a => a.uploaderRole === 'student');
+        const achByDept = studentAchievements.reduce((acc,a)=>{const dept=a.department||'Unknown';acc[dept]=(acc[dept]||0)+1;return acc;},{});
+        activeCharts['studentAchByDeptChart'] = new Chart(document.getElementById('studentAchByDeptChart'), {
+            type:'bar', data:{ labels:Object.keys(achByDept), datasets:[{label:'Achievements', data:Object.values(achByDept), backgroundColor:'#007bff', borderColor:'#0056b3', borderWidth:1}] },
+            options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true}}, plugins:{legend:{display:false}}}
+        });
+
+        const students = Object.values(allUsersData).filter(u => u.role === 'student');
+        const studentsByYear = students.reduce((acc, s)=>{const y=s.year||'Unknown';acc[y]=(acc[y]||0)+1;return acc;},{});
+        const yearLabels = Object.keys(studentsByYear).sort();
+        const yearData = yearLabels.map(y=>studentsByYear[y]);
+        activeCharts['studentsByYearChart'] = new Chart(document.getElementById('studentsByYearChart'), {
+            type:'doughnut', data:{ labels:yearLabels, datasets:[{label:'Total Students', data:yearData, backgroundColor:['#ffc107','#007bff','#28a745','#dc3545','#343a40']}] }, options:{responsive:true, maintainAspectRatio:false}
+        });
+    }
+
+    // --- Filter logic ---
+    function getCurrentFilteredAchievements() {
+      const status = statusFilter.value.toLowerCase();
+      const role = roleFilter.value.toLowerCase();
+      const dept = deptFilter.value;
+      const q = searchQuery.value.toLowerCase().trim();
+      let startDate = startDateFilter.value ? new Date(startDateFilter.value) : null;
+      let endDate = endDateFilter.value ? new Date(endDateFilter.value) : null;
+
+      if (startDate) { startDate.setHours(0,0,0,0); startDate = startDate.getTime(); }
+      if (endDate) { endDate.setHours(23,59,59,999); endDate = endDate.getTime(); }
+
+      const out = {};
+      for (const id in allAchievementsData) {
+        const a = allAchievementsData[id];
+        if (!a) continue;
+        const aStatus = (a.status || 'pending').toLowerCase();
+        const aRole = (a.uploaderRole || '').toLowerCase();
+        const aDept = (a.department || '');
+        const title = (a.title || '').toLowerCase();
+        const uploader = (a.uploader || '').toLowerCase();
+        const aDate = a.date ? new Date(a.date).getTime() : null;
+
+        const statusMatch = (status === 'all' || aStatus === status);
+        const roleMatch = (role === 'all' || aRole === role);
+        const deptMatch = (dept === 'All Departments' || aDept === dept);
+        const searchMatch = !q || title.includes(q) || uploader.includes(q);
+        let dateMatch = true;
+        if (startDate && aDate && aDate < startDate) dateMatch = false;
+        if (endDate && aDate && aDate > endDate) dateMatch = false;
+
+        if (statusMatch && roleMatch && deptMatch && searchMatch && dateMatch) out[id] = a;
+      }
+      return out;
+    }
+
+    // --- Rendering Functions ---
+    function renderAchievementTable(achievements) {
+      achievementTableBody.innerHTML = '';
+      const keys = Object.keys(achievements || {});
+
+      if (keys.length === 0) {
+        achievementTableBody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px; color:var(--muted)">No achievements match the current filters.</td></tr>';
+        updateBulkApproveCount();
+        syncSelectAllState();
+        return;
+      }
+
+      keys.forEach(id => {
+        const a = achievements[id];
+        const status = (a.status || 'Pending').toLowerCase();
+        const statusClass = status === 'approved' ? 'approved' : status === 'rejected' ? 'rejected' : 'pending';
+        const role = a.uploaderRole || 'N/A';
+        const dept = a.department || 'N/A';
+        const isApprovedOrRejected = status !== 'pending';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+                <td><input type="checkbox" class="row-checkbox" data-id="${id}" ${isApprovedOrRejected ? 'disabled' : ''} /></td>
+                <td>${escapeHtml(a.title || 'Untitled')}</td>
+                <td>${escapeHtml(a.uploader || 'Unknown')}</td>
+                <td>${escapeHtml(role)}</td>
+                <td>${escapeHtml(dept)}</td>
+                <td>${escapeHtml(a.type || 'N/A')}</td>
+                <td>${formatDateForDisplay(a.date)}</td>
+                <td><span class="status-badge status-${statusClass}">${escapeHtml(status)}</span></td>
+                <td class="row-actions">
+                    <button class="btn btn-primary btn-view-approve" data-id="${id}" style="font-size:0.85rem">View / Action</button>
+                </td>
+            `;
+        achievementTableBody.appendChild(tr);
+      });
+      updateBulkApproveCount();
+      syncSelectAllState();
+    }
+
+    function applyFiltersAndRender() {
+      const filtered = getCurrentFilteredAchievements();
+      renderAchievementTable(filtered);
+    }
+
+    // --- Filter Events ---
+    statusFilter.addEventListener('change', applyFiltersAndRender);
+    roleFilter.addEventListener('change', applyFiltersAndRender);
+    deptFilter.addEventListener('change', applyFiltersAndRender);
+    startDateFilter.addEventListener('change', applyFiltersAndRender);
+    endDateFilter.addEventListener('change', applyFiltersAndRender);
+    searchQuery.addEventListener('input', applyFiltersAndRender);
+
+    // Checkbox logic
+    selectAllCheckbox.addEventListener('change', (e) => {
+      const isChecked = e.target.checked;
+      document.querySelectorAll('#achievementTableBody .row-checkbox:not([disabled])').forEach(checkbox => {
+        checkbox.checked = isChecked;
+      });
+      updateBulkApproveCount();
+    });
+
+    achievementTableBody.addEventListener('change', (e) => {
+      if (e.target.classList.contains('row-checkbox')) {
+        updateBulkApproveCount();
+        syncSelectAllState();
+      }
+    });
+
+    function syncSelectAllState() {
+      const all = document.querySelectorAll('#achievementTableBody .row-checkbox:not([disabled])');
+      if (all.length === 0) {
+        selectAllCheckbox.checked = false;
+        selectAllCheckbox.disabled = true;
+        return;
+      }
+      selectAllCheckbox.disabled = false;
+      const checked = Array.from(all).filter(c => c.checked).length;
+      selectAllCheckbox.checked = (checked === all.length);
+    }
+
+    function updateBulkApproveCount() {
+      const n = document.querySelectorAll('#achievementTableBody .row-checkbox:checked').length;
+      bulkApproveBtn.textContent = `Bulk Approve Selected (${n})`;
+      bulkApproveBtn.disabled = n === 0;
+    }
+
+    // Bulk Approve
+    bulkApproveBtn.addEventListener('click', async () => {
+      const selectedIds = Array.from(document.querySelectorAll('#achievementTableBody .row-checkbox:checked'))
+        .map(cb => cb.dataset.id);
+      if (selectedIds.length === 0 || !confirm(`Are you sure you want to APPROVE ${selectedIds.length} selected achievements?`)) return;
+
+      showLoader(`Approving ${selectedIds.length} achievements...`);
+      const updates = {};
+      const approvedAt = new Date().toISOString();
+      const approvedBy = currentAdminName;
+      selectedIds.forEach(id => {
+        updates[`achievements/${id}/status`] = 'Approved';
+        updates[`achievements/${id}/approvedAt`] = approvedAt;
+        updates[`achievements/${id}/approvedBy`] = approvedBy;
+        if (!allAchievementsData[id].adminComment) updates[`achievements/${id}/adminComment`] = 'Approved in bulk.';
+      });
+
+      try {
+        await db.ref().update(updates);
+        // update local
+        selectedIds.forEach(id => {
+          if (allAchievementsData[id]) {
+            allAchievementsData[id].status = 'Approved';
+            allAchievementsData[id].approvedAt = approvedAt;
+            allAchievementsData[id].approvedBy = approvedBy;
+            allAchievementsData[id].adminComment = allAchievementsData[id].adminComment || 'Approved in bulk.';
+          }
+        });
+        applyFiltersAndRender();
+        updateDashboardCounts();
+        alert(`${selectedIds.length} achievements approved successfully.`);
+      } catch (e) {
+        console.error('Bulk approval failed:', e);
+        alert('Bulk approval failed: ' + e.message);
+      } finally {
+        hideLoader();
+      }
+    });
+
+    // Single Achievement modal handling
+    let currentAchievementId = null;
+    achievementTableBody.addEventListener('click', (e) => {
+      if (e.target.classList.contains('btn-view-approve')) {
+        const id = e.target.dataset.id;
+        openViewModal(id);
+      }
+    });
+
+    function openViewModal(id) {
+      const a = allAchievementsData[id];
+      if (!a) { alert('Achievement data not found!'); return; }
+      currentAchievementId = id;
+      modalTitleText.textContent = escapeHtml(a.title || 'Untitled');
+      modalUploader.textContent = escapeHtml(a.uploader || 'Unknown');
+      modalDept.textContent = escapeHtml(a.department || 'N/A');
+      modalDate.textContent = formatDateForDisplay(a.date);
+      modalType.textContent = escapeHtml(a.type || 'N/A');
+      modalStatus.textContent = escapeHtml(a.status || 'Pending');
+      modalStatus.className = 'status-badge status-' + (a.status || 'Pending').toLowerCase();
+      modalDescription.textContent = escapeHtml(a.description || 'No description provided.');
+
+      const proofValue = a.proofValue || a.proof || 'N/A';
+      const isUrl = (a.proofType === 'url' || proofValue.startsWith('http://') || proofValue.startsWith('https://'));
+      if (isUrl) {
+        modalProofValue.innerHTML = `<a href="${escapeHtml(proofValue)}" target="_blank" style="color:var(--color-primary); font-weight:700; font-size: 0.95rem; word-break: break-all;">${escapeHtml(proofValue)}</a>`;
+        modalProofType.textContent = 'External URL Link (Click above to open in new tab)';
+      } else {
+        if (proofValue.toLowerCase() === 'n/a' || proofValue === '') {
+          modalProofValue.innerHTML = `<span style="font-style: italic; color: var(--muted);">N/A</span>`;
+          modalProofType.textContent = 'No proof provided.';
+        } else {
+          modalProofValue.textContent = escapeHtml(proofValue);
+          modalProofType.textContent = `Proof Path / Filename. Proof Type: ${escapeHtml(a.proofType || 'Unknown')}`;
+        }
+      }
+
+      adminComment.value = a.adminComment || '';
+
+      if (a.status !== 'Pending') {
+        adminComment.setAttribute('readonly', true);
+        approveSingleBtn.style.display = 'none';
+        rejectSingleBtn.style.display = 'none';
+        if (a.status === 'Approved' && a.approvedBy && a.approvedAt) {
+          adminComment.value = (a.adminComment || '') + `\n\n[Approved by ${a.approvedBy} on ${formatDateForDisplay(a.approvedAt)}]`;
+        } else if (a.status === 'Rejected' && a.rejectedBy && a.rejectedAt) {
+          adminComment.value = (a.adminComment || '') + `\n\n[Rejected by ${a.rejectedBy} on ${formatDateForDisplay(a.rejectedAt)}]`;
+        }
+      } else {
+        adminComment.removeAttribute('readonly');
+        approveSingleBtn.style.display = 'inline-block';
+        rejectSingleBtn.style.display = 'inline-block';
+      }
+
+      viewModal.style.display = 'flex';
+      setTimeout(() => viewModal.classList.add('active'), 10);
+    }
+
+    closeViewModal.addEventListener('click', () => {
+      viewModal.classList.remove('active');
+      setTimeout(() => viewModal.style.display = 'none', 300);
+      currentAchievementId = null;
+    });
+
+    // Update achievement status (approve/reject)
+    async function updateAchievementStatus(id, newStatus) {
+      if (!id) return;
+      const comment = adminComment.value.trim();
+      if ((newStatus === 'Rejected' || newStatus === 'Approved') && !comment) {
+        if (!confirm(`Are you sure you want to set status to ${newStatus} without an admin comment?`)) return;
+      }
+      showLoader(`Setting status to ${newStatus}...`);
+      const updates = {};
+      updates[`achievements/${id}/status`] = newStatus;
+      updates[`achievements/${id}/adminComment`] = comment;
+      if (newStatus === 'Approved') {
+        updates[`achievements/${id}/approvedBy`] = currentAdminName;
+        updates[`achievements/${id}/approvedAt`] = new Date().toISOString();
+        updates[`achievements/${id}/rejectedBy`] = null;
+        updates[`achievements/${id}/rejectedAt`] = null;
+      } else if (newStatus === 'Rejected') {
+        updates[`achievements/${id}/rejectedBy`] = currentAdminName;
+        updates[`achievements/${id}/rejectedAt`] = new Date().toISOString();
+        updates[`achievements/${id}/approvedBy`] = null;
+        updates[`achievements/${id}/approvedAt`] = null;
+      }
+
+      try {
+        await db.ref().update(updates);
+        // update local object keys from updates
+        if (allAchievementsData[id]) {
+          const updateKeys = Object.keys(updates);
+          updateKeys.forEach(path => {
+            const key = path.split('/').pop();
+            allAchievementsData[id][key] = updates[path];
+          });
+        }
+        applyFiltersAndRender();
+        updateDashboardCounts();
+        alert(`Achievement status updated to ${newStatus}.`);
+        closeViewModal.click();
+      } catch (e) {
+        console.error(`Status update failed for ${newStatus}:`, e);
+        alert(`Status update failed: ${e.message}`);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    approveSingleBtn.addEventListener('click', () => updateAchievementStatus(currentAchievementId, 'Approved'));
+    rejectSingleBtn.addEventListener('click', () => updateAchievementStatus(currentAchievementId, 'Rejected'));
+
+    // --- User Table & Management ---
+    function renderUserTable(users) {
+      userTableBody.innerHTML = '';
+      const keys = Object.keys(users || {});
+      if (keys.length === 0) {
+        userTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:14px; color:var(--muted)">No users found.</td></tr>';
+        return;
+      }
+      keys.forEach(id => {
+        const u = users[id];
+        const role = (u.role || 'N/A').toUpperCase();
+        let deptInfo = u.course || '';
+        if (u.role === 'student' && u.year) deptInfo += ` (${u.year})`;
+        else if (u.role === 'faculty' && u.subject) deptInfo = u.subject;
+        else if (u.role === 'admin') deptInfo = 'Admin';
+        else deptInfo = deptInfo || 'N/A';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+                <td>${escapeHtml(u.name || 'Unknown')}</td>
+                <td>${escapeHtml(role)}</td>
+                <td>${escapeHtml(deptInfo)}</td>
+                <td>${escapeHtml(u.email || 'N/A')}</td>
+                <td>${escapeHtml(u.regNo || 'N/A')}</td>
+                <td class="row-actions">
+                    <button class="btn btn-warning btn-edit-user" data-uid="${id}" style="font-size:0.85rem; padding: 6px 10px;">Edit</button>
+                    <button class="btn btn-danger btn-delete-user" data-uid="${id}" style="font-size:0.85rem; padding: 6px 10px;">Delete</button>
+                </td>
+            `;
+        userTableBody.appendChild(tr);
+      });
+    }
+
+    // --- CRUD User Actions ---
+    async function deleteUser(uid) {
+      showLoader('Deleting user...');
+      try {
+        await db.ref('users/' + uid).remove();
+        delete allUsersData[uid];
+        renderUserTable(allUsersData);
+        updateDashboardCounts();
+        alert('User deleted successfully. Remember to manually delete the Firebase Auth user if necessary.');
+      } catch (e) {
+        console.error('Delete failed:', e);
+        alert('User deletion failed: ' + e.message);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    userTableBody.addEventListener('click', (e) => {
+      if (e.target.classList.contains('btn-edit-user')) {
+        openEditUserModal(e.target.dataset.uid);
+      } else if (e.target.classList.contains('btn-delete-user')) {
+        if (confirm('Are you sure you want to delete this user? This action is irreversible.')) {
+          deleteUser(e.target.dataset.uid);
+        }
+      }
+    });
+
+    editUserRole.addEventListener('change', (e) => {
+      const v = e.target.value;
+      editStudentFields.style.display = v === 'student' ? 'grid' : 'none';
+      editFacultyFields.style.display = v === 'faculty' ? 'block' : 'none';
+    });
+
+    function openEditUserModal(uid) {
+      const u = allUsersData[uid];
+      if (!u) { alert('User data not available'); return; }
+      editUserId.value = uid;
+      editUserName.value = u.name || '';
+      editUserEmail.value = u.email || '';
+      editUserRegNo.value = u.regNo || '';
+      editUserRole.value = u.role || '';
+      editUserCourse.value = u.course || '';
+      editUserSubject.value = u.subject || '';
+      editUserYear.value = u.year || '';
+
+      const role = u.role || '';
+      editStudentFields.style.display = role === 'student' ? 'grid' : 'none';
+      editFacultyFields.style.display = role === 'faculty' ? 'block' : 'none';
+
+      editUserModal.style.display = 'flex';
+      setTimeout(() => editUserModal.classList.add('active'), 10);
+    }
+
+    closeEditModalBtn.addEventListener('click', () => {
+      editUserModal.classList.remove('active');
+      setTimeout(() => editUserModal.style.display = 'none', 300);
+      editUserForm.reset();
+    });
+    cancelEditModalBtn.addEventListener('click', closeEditModalBtn.click);
+
+    editUserForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uid = editUserId.value;
+      const role = editUserRole.value;
+      const updates = {
+        name: editUserName.value.trim(),
+        role: role,
+        email: editUserEmail.value.trim(),
+        regNo: editUserRegNo.value.trim() || '',
+        course: role === 'student' ? editUserCourse.value : '',
+        year: role === 'student' ? editUserYear.value : '',
+        subject: role === 'faculty' ? editUserSubject.value.trim() : '',
+      };
+
+      showLoader('Saving user changes...');
+      try {
+        await db.ref('users/' + uid).update(updates);
+        allUsersData[uid] = { ...allUsersData[uid], ...updates };
+        renderUserTable(allUsersData);
+        updateDashboardCounts();
+        alert('User details updated successfully.');
+        closeEditModalBtn.click();
+      } catch (error) {
+        console.error('Update failed:', error);
+        alert('User update failed: ' + error.message);
+      } finally {
+        hideLoader();
+      }
+    });
+
+    // --- New user form logic ---
+    showAddUserModalBtn.addEventListener('click', () => {
+      newUserModal.style.display = 'flex';
+      setTimeout(() => newUserModal.classList.add('active'), 10);
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      newUserModal.classList.remove('active');
+      setTimeout(() => newUserModal.style.display = 'none', 300);
+      newUserForm.reset();
+      studentFields.style.display = 'none';
+      facultyFields.style.display = 'none';
+    });
+    cancelModalBtn.addEventListener('click', closeModalBtn.click);
+
+    userRole.addEventListener('change', (e) => {
+      const v = e.target.value;
+      studentFields.style.display = v === 'student' ? 'grid' : 'none';
+      facultyFields.style.display = v === 'faculty' ? 'block' : 'none';
+    });
+
+    newUserForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('userEmail').value.trim();
+      const name = document.getElementById('userName').value.trim();
+      const role = userRole.value;
+      const dobValue = userDOB.value;
+      if (!dobValue) { alert('Date of Birth is required to set the initial password.'); return; }
+      const initialPassword = dobValue.replace(/-/g, '');
+      showLoader('Creating user...');
+      let userCredential;
+      try {
+        userCredential = await auth.createUserWithEmailAndPassword(email, initialPassword);
+      } catch (error) {
+         hideLoader();
+         console.error('Firebase Auth creation failed:', error);
+         alert('User creation failed (Auth): ' + error.message);
+         return;
+      }
+      const uid = userCredential.user.uid;
+      const newUser = {
+        name: name,
+        role: role,
+        email: email,
+        regNo: document.getElementById('userRegNo').value.trim() || '',
+        course: role === 'student' ? document.getElementById('userCourse').value : '',
+        year: role === 'student' ? userYear.value : '',
+        subject: role === 'faculty' ? document.getElementById('userSubject').value.trim() : '',
+        dob: dobValue,
+        initialPassword: initialPassword
+      };
+      try {
+        await db.ref('users/' + uid).set(newUser);
+        allUsersData[uid] = newUser;
+        renderUserTable(allUsersData);
+        updateDashboardCounts();
+        alert(`User ${name} created successfully. Initial password: ${initialPassword}.`);
+        closeModalBtn.click();
+      } catch (error) {
+        console.error('User creation failed (DB):', error);
+        alert('User creation failed (DB): ' + error.message);
+      } finally {
+        hideLoader();
+      }
+    });
+
+    // --- CSV Helper Functions (FIXED parseCsv) ---
+    function parseCsv(csvText) {
+      // Basic CSV parser that handles quoted fields and \r\n
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        if (ch === '"') {
+          if (inQuotes && i + 1 < csvText.length && csvText[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cur.trim());
+          cur = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          // handle \r\n or \n
+          if (ch === '\r' && i + 1 < csvText.length && csvText[i + 1] === '\n') {
+            i++;
+          }
+          row.push(cur.trim());
+          rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur !== '' || row.length) {
+        row.push(cur.trim());
+        rows.push(row);
+      }
+      // Filter empty trailing rows
+      return rows.filter(r => !(r.length === 1 && r[0] === ''));
+    }
+
+    function downloadCsv(rows, filename) {
+      let csvContent = "data:text/csv;charset=utf-8,";
+      rows.forEach(rowArray => {
+        const rowString = rowArray.map(cell => {
+          let value = String(cell || '');
+          if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+            return `"${value.replace(/"/g, '""')}"`;
+          }
+          return value;
+        }).join(',');
+        csvContent += rowString + "\n";
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // --- Export Achievements CSV ---
+    exportCsvAchBtn.addEventListener('click', () => {
+      try {
+        const rows = [['id','title','uploader','role','department','type','date','status','description','proofValue','proofType','approvedBy','approvedAt','rejectedBy','rejectedAt','adminComment']];
+        const filteredIds = Array.from(document.querySelectorAll('#achievementTableBody .row-checkbox:checked')).map(cb => cb.dataset.id).filter(Boolean);
+        const dataToExport = (filteredIds.length > 0) ? filteredIds.map(id => ({ ...allAchievementsData[id], id})) : Object.keys(getCurrentFilteredAchievements()).map(id => ({ ...allAchievementsData[id], id}));
+        dataToExport.forEach(a => {
+          rows.push([ a.id || '', a.title || '', a.uploader || '', a.uploaderRole || '', a.department || '', a.type || '', a.date || '', a.status || '', a.description || '', a.proofValue || a.proof || '', a.proofType || '', a.approvedBy || '', a.approvedAt || '', a.rejectedBy || '', a.rejectedAt || '', a.adminComment || '' ]);
+        });
+        downloadCsv(rows, 'achievements_export.csv');
+      } catch (e) {
+        console.error('Achievement CSV export error', e);
+        alert('Could not export achievements CSV: ' + e.message);
+      }
+    });
+
+    // --- Export PDF ---
+    exportPdfAchBtn.addEventListener('click', () => {
+      try {
+        const filteredIds = Array.from(document.querySelectorAll('#achievementTableBody .row-checkbox:checked')).map(cb => cb.dataset.id).filter(Boolean);
+        const dataToExport = (filteredIds.length > 0) ? filteredIds.map(id => ({ id, ...allAchievementsData[id]})) : Object.keys(getCurrentFilteredAchievements()).map(id => ({ id, ...allAchievementsData[id]}));
+        if (dataToExport.length === 0) { alert('No achievements to export to PDF (check selection or filters).'); return; }
+        const jsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF ? window.jsPDF : null);
+        if (!jsPDFConstructor) { alert('PDF library not available.'); return; }
+        const doc = new jsPDFConstructor('p','pt','a4');
+        doc.setFontSize(14);
+        doc.text('Achievements Export', 40, 40);
+        const head = [['ID','Title','Uploader','Role','Department','Date','Status']];
+        const body = dataToExport.map(a=>[a.id||'', (a.title||'').substring(0,60), a.uploader||'', a.uploaderRole||'', a.department||'', a.date||'', a.status||'']);
+        if (doc.autoTable) {
+          doc.autoTable({ startY:60, head: head, body: body, styles: { fontSize:9 }, theme:'striped', headStyles:{ fillColor:[60,60,60], textColor:255 }, margin:{ left:40, right:40 }});
+        } else {
+          let y = 60; doc.setFontSize(10); body.forEach(row=>{ doc.text(row.join(' | '),40,y); y+=14; if (y>750){ doc.addPage(); y=40;} });
+        }
+        doc.save('achievements_export.pdf');
+      } catch (e) {
+        console.error('PDF export error:', e);
+        alert('PDF export failed: ' + (e && e.message ? e.message : e));
+      }
+    });
+
+    // --- Export Users CSV ---
+    exportCsvUserBtn.addEventListener('click', () => {
+      try {
+        const rows = [['id','name','role','email','regNo','course','subject','dob','initialPassword','year']];
+        Object.keys(allUsersData).forEach(id => {
+          const u = allUsersData[id];
+          if (!u) return;
+          rows.push([ id, u.name||'', u.role||'', u.email||'', u.regNo||'', u.course||'', u.subject||'', u.dob||'', u.initialPassword||'', u.year||'' ]);
+        });
+        downloadCsv(rows, 'users_export.csv');
+      } catch (e) {
+        console.error('User CSV export error', e);
+        alert('Could not export users CSV: ' + e.message);
+      }
+    });
+
+    // --- Import Users CSV Logic ---
+    importCsvUserBtn.addEventListener('click', () => { importUsersFile.click(); });
+
+    importUsersFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => { const csvText = event.target.result; processUserImport(csvText); };
+        reader.onerror = () => { alert('Error reading file.'); };
+        reader.readAsText(file);
+        importUsersFile.value = '';
+    });
+
+    async function processUserImport(csvText) {
+        const rows = parseCsv(csvText);
+        if (rows.length < 2) { alert('CSV file is empty or missing headers.'); return; }
+        const headers = rows[0].map(h => h.trim());
+        const dataRows = rows.slice(1);
+        let successes = 0; let errors = 0; const updates = {};
+        const allowedHeaders = ['name','role','email','regNo','course','subject','dob','initialPassword','year'];
+        showLoader(`Processing ${dataRows.length} users...`);
+        for (const data of dataRows) {
+            if (data.length < headers.length) continue;
+            const user = {};
+            headers.forEach((header,i)=>{ const key = header.trim(); if (allowedHeaders.includes(key)) user[key] = data[i] ? data[i].trim() : ''; });
+            const role = user.role ? user.role.toLowerCase() : '';
+            if (role !== 'student' && role !== 'faculty' && role !== 'admin') { console.warn(`Skipping user: Invalid role '${user.role}' for ${user.email}`); errors++; continue; }
+            if (!user.email || !user.name) { console.warn(`Skipping user: Missing email or name for a row.`); errors++; continue; }
+            const uid = btoa(user.email).replace(/=/g,'').substring(0,20);
+            let passwordToStore = user.initialPassword;
+            if (!passwordToStore && user.dob) {
+                if (user.dob.match(/^\d{4}-\d{2}-\d{2}$/)) passwordToStore = user.dob.replace(/-/g,'');
+                else console.warn(`DOB format is incorrect for ${user.email}. Skipping password generation.`);
+            }
+            updates[`users/${uid}`] = {
+                name: user.name,
+                role: role,
+                email: user.email,
+                regNo: user.regNo || '',
+                course: role === 'student' ? user.course || '' : '',
+                year: role === 'student' ? user.year || '' : '',
+                subject: role === 'faculty' ? user.subject || '' : '',
+                dob: user.dob || '',
+                initialPassword: passwordToStore || ''
+            };
+            successes++;
+        }
+
+        try {
+            if (Object.keys(updates).length > 0) {
+                await db.ref().update(updates);
+                for (const path in updates) {
+                    const uid = path.split('/')[1];
+                    allUsersData[uid] = updates[path];
+                }
+                renderUserTable(allUsersData);
+                updateDashboardCounts();
+            }
+            alert(`Import complete! ${successes} users processed, ${errors} errors. If DOB was used, initial password is YYYYMMDD.`);
+        } catch (e) {
+            console.error('Import failed:', e);
+            alert('Import failed: ' + e.message);
+        } finally {
+            hideLoader();
+        }
+    }
+
+    // --- Initialization ---
+    showLoader('Checking access...');
+    if (!auth || !db) {
+      console.warn('Firebase auth/db not found (window.auth/window.db). Make sure firebase-config.js sets window.auth and window.db.');
+    }
+    if (auth && auth.onAuthStateChanged) {
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        try {
+          const snap = await db.ref('users/' + user.uid).once('value');
+          const profile = snap.val() || {};
+          if (profile.role !== 'admin') {
+            alert('Access denied. Redirecting to login.');
+            await auth.signOut();
+            window.location.href = 'login.html';
+            return;
+          }
+          currentAdminName = profile.name || user.email || 'Admin';
+          headerProfileNameEl.textContent = currentAdminName;
+          headerProfileNameEl2.textContent = currentAdminName;
+          await loadAllUsers();
+          await loadAllAchievements();
+          switchView('dashboardView');
+        } catch (err) {
+          console.error(err);
+          alert('Init error: ' + err.message);
+        } finally {
+          hideLoader();
+        }
+      });
+    } else {
+      if (db && db.ref) {
+        (async () => {
+          try {
+            await loadAllUsers();
+            await loadAllAchievements();
+            switchView('dashboardView');
+          } catch (e) {
+            console.warn('Fallback data load failed:', e);
+          } finally {
+            hideLoader();
+          }
+        })();
+      } else {
+        hideLoader();
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        showLoader('Signing out...');
+        if (auth && auth.signOut) await auth.signOut();
+      } catch (e) {
+        console.error('Sign out failed:', e);
+      } finally {
+        hideLoader();
+        window.location.href = 'login.html';
+      }
+    });
+
+    // close modals clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === viewModal) { viewModal.classList.remove('active'); setTimeout(()=> viewModal.style.display='none',300); }
+      if (e.target === newUserModal) { newUserModal.classList.remove('active'); setTimeout(()=> newUserModal.style.display='none',300); }
+      if (e.target === editUserModal) { editUserModal.classList.remove('active'); setTimeout(()=> editUserModal.style.display='none',300); }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - WimHub</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --primary: #1677ff;
+      --card-radius: 14px;
+      --glass-bg: rgba(20,24,28,0.45);
+      --glass-border: rgba(255,255,255,0.08);
+      --muted: #cfd8e3;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;color:#fff;overflow:auto;}
+
+    /* background */
+    body{
+      background: url('login4.png') no-repeat center center fixed;
+      background-size: cover;
+      position: relative;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    /* dark overlay improves contrast */
+    .bg-overlay{
+      position:fixed; inset:0; background: rgba(0,0,0,0.45); z-index:0;
+    }
+
+    /* centered card */
+    .login-card{
+      position:relative;
+      z-index:1;
+      width:100%;
+      max-width:440px;
+      padding:28px;
+      border-radius: var(--card-radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 45px rgba(2,6,23,0.5);
+      backdrop-filter: blur(8px) saturate(120%);
+      -webkit-backdrop-filter: blur(8px) saturate(120%);
+      text-align:left;
+    }
+
+    h1{ margin:0 0 14px; text-align:center; font-size:22px; font-weight:700; color:#fff; }
+
+    label{ display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    .field { margin-bottom:14px; position:relative; }
+
+    .input, .select {
+      width:100%;
+      padding:10px 14px;
+      border-radius:10px;
+      border: none;
+      outline:none;
+      font-size:14px;
+      background: rgba(255,255,255,0.95);
+      color:#222;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    /* password container for eye */
+    .password-row{ display:flex; align-items:center; gap:8px; }
+    .password-wrap{ position:relative; flex:1; }
+    .eye-btn{
+      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      background:transparent; border:none; cursor:pointer; padding:4px; display:flex; align-items:center; justify-content:center;
+    }
+    .eye-btn svg{ width:18px; height:18px; opacity:0.95; }
+
+    .btn {
+      display:inline-block;
+      width:100%;
+      background:var(--primary);
+      color:#fff;
+      border:none;
+      padding:10px 14px;
+      font-weight:700;
+      border-radius:10px;
+      cursor:pointer;
+      margin-top:6px;
+      box-shadow: 0 8px 18px rgba(22,119,255,0.18);
+    }
+    .btn:disabled{ opacity:0.7; cursor:not-allowed; box-shadow:none; }
+
+    .row-bottom {
+      display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:12px;
+      color:var(--muted); font-size:13px;
+    }
+    .link { color:#fff; text-decoration:underline; cursor:pointer; font-weight:600; opacity:0.95; }
+    .link.small { font-weight:500; text-decoration:none; color:var(--muted); opacity:0.95; }
+
+    /* message box */
+    .message {
+      margin-bottom:10px;
+      padding:10px 12px;
+      border-radius:8px;
+      font-weight:600;
+      display:none;
+      font-size:13px;
+    }
+    .message.error { background: rgba(255,80,80,0.12); color: #ffdddd; border: 1px solid rgba(255,80,80,0.18); display:none; }
+    .message.success { background: rgba(40,200,120,0.08); color: #ddffea; border: 1px solid rgba(40,200,120,0.12); display:none; }
+
+    @media (max-width:520px){
+      .login-card{ margin:24px; max-width: 92%; padding:20px; }
+      h1{ font-size:20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <div class="login-card" role="main" aria-labelledby="loginTitle">
+    <h1 id="loginTitle">Login</h1>
+
+    <div id="msg" class="message error" role="alert" aria-live="polite"></div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" class="input" type="email" placeholder="you@example.com" autocomplete="username" />
+    </div>
+
+    <div class="field">
+      <label for="password">Password (DOB as YYYYMMDD)</label>
+      <div class="password-row">
+        <div class="password-wrap">
+          <input id="password" class="input" type="password" placeholder="YYYYMMDD" autocomplete="current-password" />
+          <button id="toggleEye" class="eye-btn" type="button" aria-label="Show password">
+            <!-- eye icon (closed by default) -->
+            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" stroke="#742a2a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(0,0,0,0)"/>
+              <circle cx="12" cy="12" r="3" fill="#742a2a" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="role">Role</label>
+      <select id="role" class="select" aria-label="Select role">
+        <option value="">Select role</option>
+        <option value="student">Student</option>
+        <option value="faculty">Faculty</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <button id="loginBtn" class="btn">Login</button>
+
+    <div class="row-bottom" style="margin-top:12px;">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="link small" onclick="location.href='register.html'">Register</span>
+      </div>
+      <div>
+        <span class="link small" id="forgotLink">Forgot?</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- your firebase-config should set window.auth and window.db -->
+  <script src="firebase-config.js"></script>
+
+  <script>
+    // DOM
+    const emailEl = document.getElementById('email');
+    const passwordEl = document.getElementById('password');
+    const roleEl = document.getElementById('role');
+    const loginBtn = document.getElementById('loginBtn');
+    const toggleEye = document.getElementById('toggleEye');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const msgBox = document.getElementById('msg');
+    const forgotLink = document.getElementById('forgotLink');
+
+    // firebase references (firebase-config.js must set these)
+    const auth = window.auth;
+    const db = window.db;
+
+    // Password eye toggle
+    let pwdVisible = false;
+    function updateEyeIcon() {
+      // swap simple SVG paths for open/closed eye (very small)
+      if (pwdVisible) {
+        eyeIcon.innerHTML = '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="rgba(255,255,255,0.08)"/><circle cx="12" cy="12" r="3" fill="#fff" />';
+        toggleEye.setAttribute('aria-label','Hide password');
+      } else {
+        // closed eye (slash)
+        eyeIcon.innerHTML = '<path d="M3 3l18 18" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12s4-7 10-7c3 0 5 1.5 6.9 3.7" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>';
+        toggleEye.setAttribute('aria-label','Show password');
+      }
+    }
+    updateEyeIcon();
+
+    toggleEye.addEventListener('click', ()=> {
+      pwdVisible = !pwdVisible;
+      passwordEl.type = pwdVisible ? 'text' : 'password';
+      updateEyeIcon();
+    });
+
+    // show message
+    function showMsg(text, type='error') {
+      msgBox.textContent = text;
+      msgBox.className = 'message ' + (type === 'error' ? 'error' : 'success');
+      msgBox.style.display = 'block';
+      // auto-hide success after 3s
+      if(type === 'success'){ setTimeout(()=> { msgBox.style.display='none'; }, 3000); }
+    }
+
+    // Login handler
+    loginBtn.addEventListener('click', async () => {
+      const email = (emailEl.value || '').trim().toLowerCase();
+      const password = (passwordEl.value || '').trim();
+      const role = (roleEl.value || '').trim().toLowerCase();
+
+      msgBox.style.display = 'none';
+
+      if(!email || !password || !role) {
+        showMsg('Please enter email, password and select your role.');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+
+      try {
+        // sign in
+        const userCredential = await auth.signInWithEmailAndPassword(email, password);
+        const uid = userCredential.user.uid;
+
+        // fetch profile
+        const snap = await db.ref('users/' + uid).once('value');
+        const profile = snap.val();
+
+        if(!profile) {
+          // no profile found -> sign out and show error
+          await auth.signOut();
+          showMsg('Profile not found for this account.', 'error');
+          return;
+        }
+
+        const storedRole = (profile.role || '').toLowerCase();
+
+        if(storedRole !== role) {
+          // role mismatch -> sign out and show error
+          await auth.signOut();
+          showMsg(`Role mismatch. Your account role is "${storedRole || 'N/A'}". Please select the correct role.`, 'error');
+          return;
+        }
+
+        // success: redirect based on role
+        showMsg('Login successful — redirecting...', 'success');
+
+        // small delay so user sees message
+        setTimeout(()=>{
+          if(storedRole === 'admin') window.location.href = 'admin.html';
+          else if(storedRole === 'faculty' || storedRole === 'teacher') window.location.href = 'faculty.html';
+          else window.location.href = 'student.html';
+        }, 600);
+
+      } catch (err) {
+        console.error(err);
+        // friendly message
+        let message = 'Login failed. Check email/password and try again.';
+        if(err && err.message) message = err.message;
+        showMsg(message, 'error');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Login';
+      }
+    });
+
+    // Forgot password flow
+    forgotLink.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = prompt('Enter your registered email for password reset:');
+      if(!email) return;
+      try {
+        await auth.sendPasswordResetEmail(email.trim().toLowerCase());
+        alert('Password reset email sent. Check your inbox.');
+      } catch(err) {
+        console.error(err);
+        alert('Error sending reset email: ' + (err.message || err));
+      }
+    });
+
+    // Allow Enter key to submit
+    [emailEl, passwordEl, roleEl].forEach(el => {
+      el.addEventListener('keyup', (e) => {
+        if(e.key === 'Enter') loginBtn.click();
+      });
+    });
+  </script>
+</body>
+</html>
